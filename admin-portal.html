@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Tourism Safety - Admin Portal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            color: white;
+            text-align: center;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 2rem;
+            margin: 1rem 0;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+        }
+
+        .form-group {
+            margin: 1rem 0;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: transform 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 5px;
+            margin: 1rem 0;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .section-title {
+            color: #333;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .tourist-list, .officer-list {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .tourist-item, .officer-item {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .connection-status {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            color: white;
+            font-weight: bold;
+            z-index: 1000;
+        }
+
+        .connected {
+            background: #28a745;
+        }
+
+        .disconnected {
+            background: #dc3545;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🏛️ Smart Tourism Safety Management</h1>
+        <p>Administrative Control Panel - Enhanced Security & Blockchain</p>
+    </div>
+
+    <div class="connection-status" id="connectionStatus">
+        Connecting...
+    </div>
+
+    <div class="container">
+        <!-- Login Section -->
+        <div class="card" id="loginSection">
+            <h2 class="section-title">🔐 Admin Authentication</h2>
+            <div class="form-group">
+                <label for="adminId">Admin ID:</label>
+                <input type="text" id="adminId" value="admin@123" placeholder="Enter admin ID">
+            </div>
+            <div class="form-group">
+                <label for="adminPassword">Password:</label>
+                <input type="password" id="adminPassword" placeholder="Enter password">
+            </div>
+            <button class="btn" onclick="adminLogin()">Login</button>
+            <div id="loginMessage"></div>
+        </div>
+
+        <!-- Dashboard -->
+        <div class="card hidden" id="dashboardSection">
+            <h2 class="section-title">📊 System Overview</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number" id="touristCount">0</div>
+                    <div>Registered Tourists</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="officerCount">0</div>
+                    <div>Active Officers</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="alertCount">0</div>
+                    <div>Active Alerts</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="locationCount">0</div>
+                    <div>Managed Locations</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tourist Registration -->
+        <div class="card hidden" id="touristSection">
+            <h2 class="section-title">🧳 Tourist Registration</h2>
+            <div class="form-group">
+                <label for="touristName">Full Name:</label>
+                <input type="text" id="touristName" placeholder="Enter tourist name">
+            </div>
+            <div class="form-group">
+                <label for="nationality">Nationality:</label>
+                <input type="text" id="nationality" placeholder="Enter nationality">
+            </div>
+            <div class="form-group">
+                <label for="phone">Phone Number:</label>
+                <input type="text" id="phone" placeholder="Enter phone number">
+            </div>
+            <div class="form-group">
+                <label for="documentType">Document Type:</label>
+                <select id="documentType">
+                    <option value="passport">Passport</option>
+                    <option value="id_card">ID Card</option>
+                    <option value="driver_license">Driver's License</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="documentNumber">Document Number:</label>
+                <input type="text" id="documentNumber" placeholder="Enter document number">
+            </div>
+            <div class="form-group">
+                <label for="entryPoint">Entry Point:</label>
+                <input type="text" id="entryPoint" placeholder="Enter entry point">
+            </div>
+            <div class="form-group">
+                <label for="visitDuration">Visit Duration:</label>
+                <select id="visitDuration">
+                    <option value="3-days">3 Days</option>
+                    <option value="7-days">1 Week</option>
+                    <option value="14-days">2 Weeks</option>
+                    <option value="30-days">1 Month</option>
+                </select>
+            </div>
+            <button class="btn btn-success" onclick="registerTourist()">Register Tourist</button>
+            <div id="registrationMessage"></div>
+
+            <div class="tourist-list" id="touristList">
+                <!-- Tourists will be loaded here -->
+            </div>
+        </div>
+
+        <!-- Officer Management -->
+        <div class="card hidden" id="officerSection">
+            <h2 class="section-title">👮‍♂️ Officer Management</h2>
+            <div class="form-group">
+                <label for="officerName">Officer Name:</label>
+                <input type="text" id="officerName" placeholder="Enter officer name">
+            </div>
+            <div class="form-group">
+                <label for="badgeId">Badge ID:</label>
+                <input type="text" id="badgeId" placeholder="Enter badge ID">
+            </div>
+            <div class="form-group">
+                <label for="department">Department:</label>
+                <input type="text" id="department" placeholder="Enter department">
+            </div>
+            <div class="form-group">
+                <label for="officerPhone">Phone:</label>
+                <input type="text" id="officerPhone" placeholder="Enter phone number">
+            </div>
+            <div class="form-group">
+                <label for="zone">Zone:</label>
+                <input type="text" id="zone" placeholder="Enter assigned zone">
+            </div>
+            <div class="form-group">
+                <label for="officerPassword">Password:</label>
+                <input type="password" id="officerPassword" placeholder="Enter password">
+            </div>
+            <button class="btn btn-success" onclick="registerOfficer()">Register Officer</button>
+            <div id="officerMessage"></div>
+        </div>
+
+        <!-- Managed Locations -->
+        <div class="card hidden" id="locationSection">
+            <h2 class="section-title">📍 Managed Location Management</h2>
+            <div class="form-group">
+                <label for="locationName">Location Name:</label>
+                <input type="text" id="locationName" placeholder="Enter location name">
+            </div>
+            <div class="form-group">
+                <label for="locationLat">Latitude:</label>
+                <input type="number" step="any" id="locationLat" placeholder="Enter latitude">
+            </div>
+            <div class="form-group">
+                <label for="locationLng">Longitude:</label>
+                <input type="number" step="any" id="locationLng" placeholder="Enter longitude">
+            </div>
+            <div class="form-group">
+                <label for="radius">Radius (meters):</label>
+                <input type="number" id="radius" value="100" placeholder="Enter radius in meters">
+            </div>
+            <div class="form-group">
+                <label for="locationType">Location Type:</label>
+                <select id="locationType">
+                    <option value="managed">Managed Area</option>
+                    <option value="restricted">Restricted Zone</option>
+                    <option value="safe_zone">Safe Zone</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="locationDescription">Description:</label>
+                <textarea id="locationDescription" placeholder="Enter location description"></textarea>
+            </div>
+            <button class="btn btn-success" onclick="addManagedLocation()">Add Location</button>
+            <div id="locationMessage"></div>
+        </div>
+
+        <!-- System Activities -->
+        <div class="card hidden" id="activitiesSection">
+            <h2 class="section-title">📋 Recent System Activities</h2>
+            <div id="activitiesList">
+                Loading activities...
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = window.location.origin + '/api';
+        let currentAdmin = null;
+
+        // Check connection status
+        function checkConnection() {
+            fetch(API_BASE + '/stats')
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('connectionStatus').textContent = 'Connected';
+                    document.getElementById('connectionStatus').className = 'connection-status connected';
+                })
+                .catch(error => {
+                    document.getElementById('connectionStatus').textContent = 'Disconnected';
+                    document.getElementById('connectionStatus').className = 'connection-status disconnected';
+                });
+        }
+
+        // Admin login
+        function adminLogin() {
+            const adminId = document.getElementById('adminId').value;
+            const password = document.getElementById('adminPassword').value;
+
+            if (!adminId || !password) {
+                showMessage('loginMessage', 'Please enter both admin ID and password', 'error');
+                return;
+            }
+
+            fetch(API_BASE + '/admin/login', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    adminId: adminId,
+                    password: password
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    currentAdmin = data.admin;
+                    showMessage('loginMessage', 'Login successful!', 'success');
+                    showDashboard();
+                } else {
+                    showMessage('loginMessage', data.message, 'error');
+                }
+            })
+            .catch(error => {
+                showMessage('loginMessage', 'Login failed: ' + error.message, 'error');
+            });
+        }
+
+        // Show dashboard
+        function showDashboard() {
+            document.getElementById('loginSection').classList.add('hidden');
+            document.getElementById('dashboardSection').classList.remove('hidden');
+            document.getElementById('touristSection').classList.remove('hidden');
+            document.getElementById('officerSection').classList.remove('hidden');
+            document.getElementById('locationSection').classList.remove('hidden');
+            document.getElementById('activitiesSection').classList.remove('hidden');
+
+            loadStats();
+            loadTourists();
+            loadActivities();
+        }
+
+        // Load statistics
+        function loadStats() {
+            fetch(API_BASE + '/stats')
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('touristCount').textContent = data.tourists || 0;
+                    document.getElementById('officerCount').textContent = data.officers || 0;
+                    document.getElementById('alertCount').textContent = data.active_alerts || 0;
+                    document.getElementById('locationCount').textContent = data.managed_locations || 0;
+                })
+                .catch(error => console.error('Error loading stats:', error));
+        }
+
+        // Register tourist
+        function registerTourist() {
+            const touristData = {
+                name: document.getElementById('touristName').value,
+                nationality: document.getElementById('nationality').value,
+                phone: document.getElementById('phone').value,
+                documentType: document.getElementById('documentType').value,
+                documentNumber: document.getElementById('documentNumber').value,
+                entryPoint: document.getElementById('entryPoint').value,
+                visitDuration: document.getElementById('visitDuration').value,
+                locationTracking: true,
+                aiMonitoring: true,
+                adminId: currentAdmin.id
+            };
+
+            if (!touristData.name || !touristData.phone) {
+                showMessage('registrationMessage', 'Please fill in required fields', 'error');
+                return;
+            }
+
+            fetch(API_BASE + '/admin/register-tourist', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(touristData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showMessage('registrationMessage', `Tourist registered successfully! Digital ID: ${data.digital_id}`, 'success');
+                    clearTouristForm();
+                    loadStats();
+                    loadTourists();
+                } else {
+                    showMessage('registrationMessage', data.message, 'error');
+                }
+            })
+            .catch(error => {
+                showMessage('registrationMessage', 'Registration failed: ' + error.message, 'error');
+            });
+        }
+
+        // Register officer
+        function registerOfficer() {
+            const officerData = {
+                name: document.getElementById('officerName').value,
+                badgeId: document.getElementById('badgeId').value,
+                department: document.getElementById('department').value,
+                phone: document.getElementById('officerPhone').value,
+                zone: document.getElementById('zone').value,
+                password: document.getElementById('officerPassword').value,
+                adminId: currentAdmin.id
+            };
+
+            if (!officerData.name || !officerData.badgeId || !officerData.password) {
+                showMessage('officerMessage', 'Please fill in all required fields', 'error');
+                return;
+            }
+
+            fetch(API_BASE + '/officers/register', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(officerData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showMessage('officerMessage', 'Officer registered successfully!', 'success');
+                    clearOfficerForm();
+                    loadStats();
+                } else {
+                    showMessage('officerMessage', data.message, 'error');
+                }
+            })
+            .catch(error => {
+                showMessage('officerMessage', 'Registration failed: ' + error.message, 'error');
+            });
+        }
+
+        // Add managed location
+        function addManagedLocation() {
+            const locationData = {
+                name: document.getElementById('locationName').value,
+                lat: parseFloat(document.getElementById('locationLat').value),
+                lng: parseFloat(document.getElementById('locationLng').value),
+                radius: parseInt(document.getElementById('radius').value),
+                type: document.getElementById('locationType').value,
+                description: document.getElementById('locationDescription').value,
+                alertTourists: true,
+                adminId: currentAdmin.id
+            };
+
+            if (!locationData.name || !locationData.lat || !locationData.lng) {
+                showMessage('locationMessage', 'Please fill in all required fields', 'error');
+                return;
+            }
+
+            fetch(API_BASE + '/admin/add-managed-location', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(locationData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showMessage('locationMessage', 'Managed location added successfully!', 'success');
+                    clearLocationForm();
+                    loadStats();
+                } else {
+                    showMessage('locationMessage', data.message, 'error');
+                }
+            })
+            .catch(error => {
+                showMessage('locationMessage', 'Failed to add location: ' + error.message, 'error');
+            });
+        }
+
+        // Load tourists
+        function loadTourists() {
+            fetch(API_BASE + '/tourists')
+                .then(response => response.json())
+                .then(data => {
+                    const touristList = document.getElementById('touristList');
+                    if (data.data && data.data.length > 0) {
+                        touristList.innerHTML = data.data.map(tourist => `
+                            <div class="tourist-item">
+                                <strong>${tourist.name}</strong> (${tourist.digital_id})
+                                <br>Nationality: ${tourist.nationality || 'N/A'}
+                                <br>Phone: ${tourist.phone || 'N/A'}
+                                <br>Safety Score: ${tourist.safety_score}
+                                <br>Status: ${tourist.status}
+                                ${tourist.location ? `<br>Location: ${tourist.location.address || 'GPS coordinates available'}` : '<br>Location: Will be captured on login'}
+                            </div>
+                        `).join('');
+                    } else {
+                        touristList.innerHTML = '<p>No tourists registered yet.</p>';
+                    }
+                })
+                .catch(error => console.error('Error loading tourists:', error));
+        }
+
+        // Load activities
+        function loadActivities() {
+            fetch(API_BASE + '/activities')
+                .then(response => response.json())
+                .then(data => {
+                    const activitiesList = document.getElementById('activitiesList');
+                    if (data.data && data.data.length > 0) {
+                        activitiesList.innerHTML = data.data.map(activity => `
+                            <div class="tourist-item">
+                                <strong>${activity.type}</strong>
+                                <br>${activity.description}
+                                <br>Time: ${new Date(activity.timestamp).toLocaleString()}
+                                ${activity.user_id ? `<br>User: ${activity.user_id}` : ''}
+                            </div>
+                        `).join('');
+                    } else {
+                        activitiesList.innerHTML = '<p>No recent activities.</p>';
+                    }
+                })
+                .catch(error => console.error('Error loading activities:', error));
+        }
+
+        // Helper functions
+        function showMessage(elementId, message, type) {
+            const element = document.getElementById(elementId);
+            element.innerHTML = `<div class="alert alert-${type === 'error' ? 'error' : 'success'}">${message}</div>`;
+            setTimeout(() => {
+                element.innerHTML = '';
+            }, 5000);
+        }
+
+        function clearTouristForm() {
+            document.getElementById('touristName').value = '';
+            document.getElementById('nationality').value = '';
+            document.getElementById('phone').value = '';
+            document.getElementById('documentNumber').value = '';
+            document.getElementById('entryPoint').value = '';
+        }
+
+        function clearOfficerForm() {
+            document.getElementById('officerName').value = '';
+            document.getElementById('badgeId').value = '';
+            document.getElementById('department').value = '';
+            document.getElementById('officerPhone').value = '';
+            document.getElementById('zone').value = '';
+            document.getElementById('officerPassword').value = '';
+        }
+
+        function clearLocationForm() {
+            document.getElementById('locationName').value = '';
+            document.getElementById('locationLat').value = '';
+            document.getElementById('locationLng').value = '';
+            document.getElementById('radius').value = '100';
+            document.getElementById('locationDescription').value = '';
+        }
+
+        // Initialize
+        checkConnection();
+        setInterval(checkConnection, 30000); // Check every 30 seconds
+
+        // Auto-refresh data every minute
+        setInterval(() => {
+            if (currentAdmin) {
+                loadStats();
+                loadActivities();
+            }
+        }, 60000);
+    </script>
+</body>
+</html>

@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Tourism Safety - Officer Portal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            min-height: 100vh;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            color: white;
+            text-align: center;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 2rem;
+            margin: 1rem 0;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-group {
+            margin: 1rem 0;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: transform 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 5px;
+            margin: 1rem 0;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .alert-warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .section-title {
+            color: #333;
+            border-bottom: 2px solid #2c3e50;
+            padding-bottom: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 0.5rem;
+        }
+
+        .status-active {
+            background: #27ae60;
+        }
+
+        .status-inactive {
+            background: #e74c3c;
+        }
+
+        .status-warning {
+            background: #f39c12;
+        }
+
+        .tourist-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+
+        .tourist-card {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 1rem;
+            border-left: 4px solid #2c3e50;
+        }
+
+        .tourist-high-risk {
+            border-left-color: #e74c3c;
+            background: #fdf2f2;
+        }
+
+        .tourist-medium-risk {
+            border-left-color: #f39c12;
+            background: #fef9f0;
+        }
+
+        .tourist-low-risk {
+            border-left-color: #27ae60;
+            background: #f0f9f4;
+        }
+
+        .alert-item {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 0.5rem 0;
+            border-left: 4px solid #f39c12;
+        }
+
+        .alert-critical {
+            background: #fdf2f2;
+            border-color: #f5c6cb;
+            border-left-color: #e74c3c;
+        }
+
+        .location-info {
+            background: #e3f2fd;
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>👮‍♂️ Smart Tourism Safety</h1>
+        <p>Officer Portal - Enhanced Safety Operations</p>
+    </div>
+
+    <div class="container">
+        <!-- Login Section -->
+        <div class="card" id="loginSection">
+            <h2 class="section-title">🔐 Secure Officer Access</h2>
+            <div class="form-group">
+                <label for="badgeId">Badge ID:</label>
+                <input type="text" id="badgeId" placeholder="Enter your badge ID">
+            </div>
+            <div class="form-group">
+                <label for="password">Password:</label>
+                <input type="password" id="password" placeholder="Enter your password">
+            </div>
+            <button class="btn" onclick="requestLocationAndLogin()">Login & Start Patrol</button>
+            <div id="loginMessage"></div>
+            <div class="alert alert-warning">
+                <strong>📍 Location Required:</strong> Location access is required for patrol tracking and emergency response.
+            </div>
+        </div>
+
+        <!-- Dashboard -->
+        <div class="card hidden" id="dashboardSection">
+            <h2 class="section-title">👮‍♂️ Officer Dashboard</h2>
+            <div id="officerInfo">
+                <!-- Officer info will be loaded here -->
+            </div>
+            <div class="location-info" id="locationInfo">
+                <h3>📍 Current Patrol Location</h3>
+                <p id="locationText">Updating...</p>
+                <p><strong>Last Updated:</strong> <span id="lastUpdate">Never</span></p>
+            </div>
+            <div style="text-align: center; margin: 1rem 0;">
+                <button class="btn btn-success" onclick="startPatrol()">▶️ Start Patrol</button>
+                <button class="btn btn-warning" onclick="pausePatrol()">⏸️ Pause Patrol</button>
+                <button class="btn" onclick="logout()">Logout</button>
+            </div>
+        </div>
+
+        <!-- Tourist Monitoring -->
+        <div class="card hidden" id="monitoringSection">
+            <h2 class="section-title">🎯 Tourist Monitoring</h2>
+            <div class="alert alert-warning">
+                <strong>Real-time Updates:</strong> Tourist locations are updated every 10 seconds automatically.
+            </div>
+            <div id="touristGrid" class="tourist-grid">
+                Tourist monitoring data will appear here when available.
+            </div>
+        </div>
+
+        <!-- Alerts Section -->
+        <div class="card hidden" id="alertsSection">
+            <h2 class="section-title">🚨 Active Alerts & Incidents</h2>
+            <div id="alertsList">
+                Emergency alerts and incidents will appear here.
+            </div>
+        </div>
+
+        <!-- Patrol Log -->
+        <div class="card hidden" id="patrolLogSection">
+            <h2 class="section-title">📋 Patrol Activity Log</h2>
+            <div id="patrolLog">
+                Your patrol activities will be logged here automatically.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = window.location.origin + '/api';
+        let currentOfficer = null;
+        let locationWatchId = null;
+        let patrolActive = false;
+        let monitoringInterval = null;
+
+        // Request location and login
+        function requestLocationAndLogin() {
+            const badgeId = document.getElementById('badgeId').value;
+            const password = document.getElementById('password').value;
+
+            if (!badgeId || !password) {
+                showMessage('loginMessage', 'Please enter both badge ID and password', 'error');
+                return;
+            }
+
+            if (navigator.geolocation) {
+                showMessage('loginMessage', 'Requesting location access...', 'success');
+
+                navigator.geolocation.getCurrentPosition(
+                    function(position) {
+                        const location = {
+                            lat: position.coords.latitude,
+                            lng: position.coords.longitude,
+                            accuracy: position.coords.accuracy,
+                            address: 'Getting address...'
+                        };
+
+                        // Get address from coordinates
+                        getAddressFromCoords(location.lat, location.lng)
+                            .then(address => {
+                                location.address = address;
+                                loginOfficer(badgeId, password, location);
+                            })
+                            .catch(error => {
+                                location.address = `Lat: ${location.lat.toFixed(6)}, Lng: ${location.lng.toFixed(6)}`;
+                                loginOfficer(badgeId, password, location);
+                            });
+                    },
+                    function(error) {
+                        showMessage('loginMessage', 'Location access denied. Please enable location services.', 'error');
+                    },
+                    {
+                        enableHighAccuracy: true,
+                        timeout: 10000,
+                        maximumAge: 0
+                    }
+                );
+            } else {
+                showMessage('loginMessage', 'Geolocation is not supported by this browser', 'error');
+            }
+        }
+
+        // Login officer
+        function loginOfficer(badgeId, password, location) {
+            const loginData = {
+                badgeId: badgeId,
+                password: password,
+                location: location
+            };
+
+            fetch(API_BASE + '/officer/login', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(loginData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    currentOfficer = data.officer;
+                    showMessage('loginMessage', 'Login successful! Welcome to patrol duty.', 'success');
+                    showDashboard();
+                } else {
+                    showMessage('loginMessage', data.message, 'error');
+                }
+            })
+            .catch(error => {
+                showMessage('loginMessage', 'Login failed: ' + error.message, 'error');
+            });
+        }
+
+        // Show dashboard
+        function showDashboard() {
+            document.getElementById('loginSection').classList.add('hidden');
+            document.getElementById('dashboardSection').classList.remove('hidden');
+            document.getElementById('monitoringSection').classList.remove('hidden');
+            document.getElementById('alertsSection').classList.remove('hidden');
+            document.getElementById('patrolLogSection').classList.remove('hidden');
+
+            updateOfficerInfo();
+            loadTourists();
+            loadAlerts();
+
+            // Start monitoring updates
+            monitoringInterval = setInterval(() => {
+                loadTourists();
+                loadAlerts();
+            }, 30000); // Update every 30 seconds
+        }
+
+        // Update officer info
+        function updateOfficerInfo() {
+            if (!currentOfficer) return;
+
+            const officerInfo = document.getElementById('officerInfo');
+            officerInfo.innerHTML = `
+                <p><strong>Name:</strong> ${currentOfficer.name}</p>
+                <p><strong>Badge ID:</strong> ${currentOfficer.badge_id}</p>
+                <p><strong>Department:</strong> ${currentOfficer.department || 'N/A'}</p>
+                <p><strong>Assigned Zone:</strong> ${currentOfficer.zone || 'N/A'}</p>
+                <p><strong>Status:</strong> <span class="status-indicator status-${currentOfficer.status}"></span> ${currentOfficer.status}</p>
+                <p><strong>Patrol Status:</strong> <span id="patrolStatus">Off Duty</span></p>
+            `;
+
+            if (currentOfficer.location) {
+                updateLocationDisplay(currentOfficer.location);
+            }
+        }
+
+        // Start patrol
+        function startPatrol() {
+            if (!patrolActive) {
+                patrolActive = true;
+                document.getElementById('patrolStatus').textContent = 'On Patrol';
+
+                // Start location tracking
+                if (navigator.geolocation) {
+                    locationWatchId = navigator.geolocation.watchPosition(
+                        updatePatrolLocation,
+                        handleLocationError,
+                        {
+                            enableHighAccuracy: true,
+                            timeout: 15000,
+                            maximumAge: 0
+                        }
+                    );
+                }
+
+                logPatrolActivity('Patrol started');
+                showMessage('dashboardSection', 'Patrol started - Location tracking active', 'success');
+            }
+        }
+
+        // Pause patrol
+        function pausePatrol() {
+            if (patrolActive) {
+                patrolActive = false;
+                document.getElementById('patrolStatus').textContent = 'Paused';
+
+                if (locationWatchId) {
+                    navigator.geolocation.clearWatch(locationWatchId);
+                    locationWatchId = null;
+                }
+
+                logPatrolActivity('Patrol paused');
+                showMessage('dashboardSection', 'Patrol paused', 'warning');
+            }
+        }
+
+        // Update patrol location
+        function updatePatrolLocation(position) {
+            const location = {
+                lat: position.coords.latitude,
+                lng: position.coords.longitude,
+                accuracy: position.coords.accuracy
+            };
+
+            getAddressFromCoords(location.lat, location.lng)
+                .then(address => {
+                    location.address = address;
+                    updateLocationDisplay(location);
+
+                    // Update officer location on server
+                    // This would be implemented with a dedicated endpoint
+                })
+                .catch(error => {
+                    location.address = `Lat: ${location.lat.toFixed(6)}, Lng: ${location.lng.toFixed(6)}`;
+                    updateLocationDisplay(location);
+                });
+        }
+
+        // Update location display
+        function updateLocationDisplay(location) {
+            document.getElementById('locationText').textContent = location.address;
+            document.getElementById('lastUpdate').textContent = new Date().toLocaleTimeString();
+        }
+
+        // Load tourists for monitoring
+        function loadTourists() {
+            fetch(API_BASE + '/tourists')
+                .then(response => response.json())
+                .then(data => {
+                    const touristGrid = document.getElementById('touristGrid');
+
+                    if (data.data && data.data.length > 0) {
+                        touristGrid.innerHTML = data.data.map(tourist => {
+                            const riskClass = getRiskClass(tourist.safety_score);
+                            const lastActivity = tourist.last_activity ? new Date(tourist.last_activity).toLocaleString() : 'Never';
+
+                            return `
+                                <div class="tourist-card ${riskClass}">
+                                    <h4>${tourist.name}</h4>
+                                    <p><strong>ID:</strong> ${tourist.digital_id}</p>
+                                    <p><strong>Nationality:</strong> ${tourist.nationality || 'N/A'}</p>
+                                    <p><strong>Safety Score:</strong> ${tourist.safety_score}</p>
+                                    <p><strong>Status:</strong> <span class="status-indicator status-${tourist.status}"></span> ${tourist.status}</p>
+                                    <p><strong>Location:</strong> ${tourist.location ? tourist.location.address || 'GPS Available' : 'Unknown'}</p>
+                                    <p><strong>Last Update:</strong> ${lastActivity}</p>
+                                    ${tourist.safety_score < 50 ? '<p style="color: #e74c3c;"><strong>⚠️ Requires Attention</strong></p>' : ''}
+                                </div>
+                            `;
+                        }).join('');
+                    } else {
+                        touristGrid.innerHTML = '<p>No active tourists to monitor.</p>';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading tourists:', error);
+                    document.getElementById('touristGrid').innerHTML = '<p>Error loading tourist data.</p>';
+                });
+        }
+
+        // Load alerts
+        function loadAlerts() {
+            fetch(API_BASE + '/alerts')
+                .then(response => response.json())
+                .then(data => {
+                    const alertsList = document.getElementById('alertsList');
+
+                    if (data.data && data.data.length > 0) {
+                        alertsList.innerHTML = data.data.map(alert => {
+                            const alertClass = alert.severity === 'high' ? 'alert-critical' : 'alert-item';
+                            const createdTime = new Date(alert.created_at).toLocaleString();
+
+                            return `
+                                <div class="${alertClass}">
+                                    <h4>${alert.title}</h4>
+                                    <p>${alert.message}</p>
+                                    <p><strong>Type:</strong> ${alert.type}</p>
+                                    <p><strong>Severity:</strong> ${alert.severity}</p>
+                                    <p><strong>Time:</strong> ${createdTime}</p>
+                                    <p><strong>Status:</strong> ${alert.acknowledged ? 'Acknowledged' : 'New'}</p>
+                                    ${alert.location ? `<p><strong>Location:</strong> Available</p>` : ''}
+                                    <button class="btn btn-warning" onclick="acknowledgeAlert('${alert.id}')">Acknowledge</button>
+                                </div>
+                            `;
+                        }).join('');
+                    } else {
+                        alertsList.innerHTML = '<p>No active alerts at this time.</p>';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading alerts:', error);
+                    document.getElementById('alertsList').innerHTML = '<p>Error loading alerts.</p>';
+                });
+        }
+
+        // Get risk class based on safety score
+        function getRiskClass(score) {
+            if (score < 50) return 'tourist-high-risk';
+            if (score < 70) return 'tourist-medium-risk';
+            return 'tourist-low-risk';
+        }
+
+        // Acknowledge alert
+        function acknowledgeAlert(alertId) {
+            // This would call an endpoint to acknowledge the alert
+            console.log('Acknowledging alert:', alertId);
+            showMessage('alertsSection', 'Alert acknowledged', 'success');
+
+            // Reload alerts after a short delay
+            setTimeout(() => {
+                loadAlerts();
+            }, 1000);
+        }
+
+        // Log patrol activity
+        function logPatrolActivity(activity) {
+            const patrolLog = document.getElementById('patrolLog');
+            const logEntry = document.createElement('div');
+            logEntry.className = 'alert alert-success';
+            logEntry.innerHTML = `
+                <strong>${new Date().toLocaleTimeString()}</strong> - ${activity}
+            `;
+
+            patrolLog.insertBefore(logEntry, patrolLog.firstChild);
+        }
+
+        // Handle location errors
+        function handleLocationError(error) {
+            console.error('Location error:', error);
+            logPatrolActivity(`Location error: ${error.message}`);
+        }
+
+        // Get address from coordinates
+        async function getAddressFromCoords(lat, lng) {
+            try {
+                return `Patrol Location: ${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+            } catch (error) {
+                return `Lat: ${lat.toFixed(6)}, Lng: ${lng.toFixed(6)}`;
+            }
+        }
+
+        // Logout
+        function logout() {
+            if (locationWatchId) {
+                navigator.geolocation.clearWatch(locationWatchId);
+            }
+
+            if (monitoringInterval) {
+                clearInterval(monitoringInterval);
+            }
+
+            if (patrolActive) {
+                pausePatrol();
+            }
+
+            currentOfficer = null;
+
+            document.getElementById('loginSection').classList.remove('hidden');
+            document.getElementById('dashboardSection').classList.add('hidden');
+            document.getElementById('monitoringSection').classList.add('hidden');
+            document.getElementById('alertsSection').classList.add('hidden');
+            document.getElementById('patrolLogSection').classList.add('hidden');
+
+            document.getElementById('badgeId').value = '';
+            document.getElementById('password').value = '';
+
+            showMessage('loginMessage', 'Logged out successfully', 'success');
+        }
+
+        // Helper function to show messages
+        function showMessage(sectionId, message, type) {
+            const section = document.getElementById(sectionId);
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `alert alert-${type === 'error' ? 'error' : type === 'warning' ? 'warning' : 'success'}`;
+            messageDiv.textContent = message;
+
+            section.appendChild(messageDiv);
+
+            setTimeout(() => {
+                if (messageDiv.parentNode) {
+                    messageDiv.parentNode.removeChild(messageDiv);
+                }
+            }, 5000);
+        }
+
+        // Initialize
+        console.log('Officer Portal initialized');
+    </script>
+</body>
+</html>
